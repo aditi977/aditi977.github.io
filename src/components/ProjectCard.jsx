@@ -1,108 +1,172 @@
-/* eslint-disable react/prop-types */
-/* eslint-disable react/jsx-key */
-import { Card, CardHeader, CardBody, CardFooter } from "@chakra-ui/react";
-import { Text, Flex, Heading } from "@chakra-ui/layout";
-import { Image } from "@chakra-ui/image";
-import { Tag } from "@chakra-ui/react";
-import { Box } from "@chakra-ui/react";
-import { Slide, Button, useDisclosure } from "@chakra-ui/react";
-import {
-  Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalFooter,
-  ModalBody,
-  ModalCloseButton,
-} from "@chakra-ui/react";
+import { useMemo, useState } from "react";
+import { Card, Modal, Typography, Tag, Space, Button, Descriptions, Carousel } from "antd";
+import { GithubOutlined, LinkOutlined, LockOutlined, EyeOutlined } from "@ant-design/icons";
+import { SiVuedotjs, SiMysql, SiHtml5, SiCss, SiJquery, SiMongodb, SiExpress, SiPytorch, SiPython, SiNodedotjs } from "react-icons/si";
 
-function SlideEx({ description }) {
-  const { isOpen, onToggle } = useDisclosure();
+const { Paragraph, Text } = Typography;
 
-  return (
-    <>
-      <Button onClick={onToggle}>Click Me</Button>
-      <Slide direction="bottom" in={isOpen} style={{ zIndex: 10 }}>
-        <Box
-          p="100px"
-          color="white"
-          mt="4"
-          bg="teal.500"
-          rounded="md"
-          shadow="md"
-        >
-          {description}
-        </Box>
-      </Slide>
-    </>
-  );
-}
-const ProjectInfoModal = ({ onClose, isOpen, project, img }) => {
-  const tagComps = project.tags.map((tag, idx) => {
-    return (
-      <Tag m={0.5} key={idx} size={"md"}>
-        {tag}
-      </Tag>
-    );
-  });
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      size={{ base: "full", sm: "4xl ", lg: "5xl" }}
-    >
-      <ModalOverlay />
-      <ModalContent>
-        <ModalHeader>{project.title}</ModalHeader>
-        <ModalCloseButton />
-        <ModalBody>
-          <Flex justifyContent={"center"}>
-            <Image src={img} />
-          </Flex>
-          {tagComps.length > 0 && (
-            <Box m={1} textAlign={"center"}>
-              {tagComps}
-            </Box>
-          )}
-          <Text>{project.description}</Text>
-        </ModalBody>
+const ICON_STYLE = { marginRight: 4, verticalAlign: "middle", display: "inline", position: "relative", top: -1 };
 
-        <ModalFooter>
-          <Button colorScheme="blue" mr={3} onClick={onClose}>
-            Close
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
-  );
+const TAG_ICONS = {
+    "VueJS": <SiVuedotjs style={ICON_STYLE} />,
+    "MySQL": <SiMysql style={ICON_STYLE} />,
+    "HTML": <SiHtml5 style={ICON_STYLE} />,
+    "CSS": <SiCss style={ICON_STYLE} />,
+    "jQuery": <SiJquery style={ICON_STYLE} />,
+    "MongoDB": <SiMongodb style={ICON_STYLE} />,
+    "ExpressJS": <SiExpress style={ICON_STYLE} />,
+    "GANs": <SiPytorch style={ICON_STYLE} />,
+    "Machine Learning": <SiPython style={ICON_STYLE} />,
+    "pix2pix": <SiPytorch style={ICON_STYLE} />,
+    "Node.js": <SiNodedotjs style={ICON_STYLE} />,
 };
-function ProjectCard(props) {
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const { img } = props;
-  return (
-    <Card
-      fontSize="sm"
-      variant="outline"
-      onClick={onOpen}
-      cursor="pointer"
-      direction="row"
-      overflow={"hidden"}
-    >
-      <Image src={img} objectFit="cover" />
-      {/* <CardHeader p={3}>
-        <Heading fontSize="md" fontWeight={400}>
-          {project.title}
-        </Heading>
-      </CardHeader> */}
-      <ProjectInfoModal isOpen={isOpen} onClose={onClose} {...props} />
-      {/* <CardBody>
-        <Text size={"md"}>{project.description}</Text>
-      </CardBody>
-      <CardFooter>
-        <SlideEx description={project.description} />
-      </CardFooter> */}
-    </Card>
-  );
+
+function ProjectCard({ img, project }) {
+    const [isOpen, setIsOpen] = useState(false);
+
+    const tags = useMemo(() => project?.tags ?? [], [project]);
+    const images = useMemo(() => {
+        const fromProject = project?.images ?? [];
+        if (fromProject.length > 0) {
+            return fromProject;
+        }
+        return img ? [img] : [];
+    }, [img, project]);
+
+    const previewImages = images.slice(0, 3);
+    const previewTags = tags.slice(0, 6);
+    const hasMoreTags = tags.length > previewTags.length;
+
+    return (
+        <>
+            <Card
+                hoverable
+                onClick={() => setIsOpen(true)}
+                style={{ width: "100%", borderRadius: 6, height: "100%" }}
+                styles={{ body: { padding: "10px 12px" } }}
+                cover={
+                    <div style={{ position: "relative", overflow: "hidden", background: "#f0f2f5", borderRadius: "6px 6px 0 0", aspectRatio: "4/3" }}>
+                        {previewImages.length <= 1 ? (
+                            <img
+                                src={previewImages[0]}
+                                alt={project?.title ?? "Project"}
+                                style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+                            />
+                        ) : (
+                            previewImages.map((imageSrc, index) => (
+                                <img
+                                    key={`${imageSrc}-${index}`}
+                                    src={imageSrc}
+                                    alt={`${project?.title ?? "Project"} screenshot ${index + 1}`}
+                                    style={{
+                                        position: "absolute",
+                                        width: "86%",
+                                        height: "86%",
+                                        objectFit: "cover",
+                                        top: 8 + index * 4,
+                                        left: 8 + index * 10,
+                                        borderRadius: 4,
+                                        border: "1px solid rgba(0,0,0,0.08)",
+                                        boxShadow: "0 2px 6px rgba(0,0,0,0.12)",
+                                    }}
+                                />
+                            ))
+                        )}
+                    </div>
+                }
+            >
+                <Typography.Text strong ellipsis={{ tooltip: project?.title }} style={{ display: "block", marginBottom: 6, fontSize: 14 }}>
+                    {project?.title ?? "Project"}
+                </Typography.Text>
+                <div style={{ display: "flex", flexWrap: "nowrap", gap: 6, alignItems: "center", marginTop: 2 }}>
+                    {previewTags.map((tag) => (
+                        TAG_ICONS[tag]
+                            ? <span key={tag} title={tag} style={{ fontSize: 14, lineHeight: 1, color: "#666", flexShrink: 0 }}>{TAG_ICONS[tag]}</span>
+                            : <Tag key={tag} style={{ margin: 0, flexShrink: 0, fontSize: 11 }}>{tag}</Tag>
+                    ))}
+                    {hasMoreTags && <span style={{ fontSize: 11, color: "#999", flexShrink: 0 }}>+{tags.length - previewTags.length}</span>}
+                </div>
+            </Card>
+
+            <Modal
+                open={isOpen}
+                onCancel={() => setIsOpen(false)}
+                footer={null}
+                width={860}
+                title={project?.title ?? "Project"}
+            >
+                <Space direction="vertical" size={16} style={{ width: "100%" }}>
+                    {images.length > 1 ? (
+                        <Carousel dots>
+                            {images.map((imageSrc, index) => (
+                                <div key={`${imageSrc}-${index}`}>
+                                    <img
+                                        src={imageSrc}
+                                        alt={`${project?.title ?? "Project"} screenshot ${index + 1}`}
+                                        style={{ width: "100%", maxHeight: 360, objectFit: "contain", borderRadius: 4 }}
+                                    />
+                                </div>
+                            ))}
+                        </Carousel>
+                    ) : (
+                        <img
+                            src={images[0]}
+                            alt={project?.title ?? "Project"}
+                            style={{ width: "100%", maxHeight: 360, objectFit: "contain", borderRadius: 4 }}
+                        />
+                    )}
+
+                    <Paragraph style={{ marginBottom: 0 }}>{project?.description}</Paragraph>
+
+                    {project?.technicalChallenge ? (
+                        <Paragraph style={{ marginBottom: 0 }}>
+                            <Text strong>Hardest challenge solved: </Text>
+                            {project.technicalChallenge}
+                        </Paragraph>
+                    ) : null}
+
+                    <Space size={[8, 8]} wrap>
+                        {tags.map((tag) => (
+                            <Tag key={tag}><span style={{ whiteSpace: "nowrap" }}>{TAG_ICONS[tag]}{tag}</span></Tag>
+                        ))}
+                    </Space>
+
+                    <Descriptions column={1} size="small" bordered>
+                        <Descriptions.Item label="Repository">
+                            {project?.isPrivateRepo ? "Private" : "Public"}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Live Demo">
+                            {project?.websiteLink ? "Available" : "Not available"}
+                        </Descriptions.Item>
+                    </Descriptions>
+
+                    <Space wrap>
+                        {project?.githubRepoLink ? (
+                            <Button type="default" icon={<GithubOutlined />} href={project.githubRepoLink} target="_blank" rel="noreferrer">
+                                GitHub
+                            </Button>
+                        ) : null}
+
+                        {project?.websiteLink ? (
+                            <Button type="primary" icon={<LinkOutlined />} href={project.websiteLink} target="_blank" rel="noreferrer">
+                                Live Site
+                            </Button>
+                        ) : null}
+
+                        {!project?.githubRepoLink && project?.isPrivateRepo ? (
+                            <Button icon={<LockOutlined />} disabled>
+                                Private repository
+                            </Button>
+                        ) : null}
+
+                        <Button icon={<EyeOutlined />} onClick={() => setIsOpen(false)}>
+                            Close
+                        </Button>
+                    </Space>
+                </Space>
+            </Modal>
+        </>
+    );
 }
 
 export default ProjectCard;
